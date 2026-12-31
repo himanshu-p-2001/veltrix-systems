@@ -3,6 +3,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}};
 const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 let cart=load("vx_cart",[]), user=load("vx_user",null);
+let wish=load("vx_wish",[]);
 const PAGE=document.body.dataset.page;
 
 // Illustrations (original artwork, brand logo ke bina)
@@ -48,7 +49,7 @@ function pic(cat,brand,opt){
  return p?`<img src="${p.f[0]}" alt="${esc(brand+" "+opt)}" loading="lazy" decoding="async">${p.s?'<small class="sample">Sample photo</small>':""}`:art(C[cat].art,brand,opt);
 }
 const title=(cat,b,o)=>cat==="laptops"?`${b} Laptop, Core ${o}`:cat==="apple"?`Apple ${o}`:cat==="accessories"||cat==="cctv"||cat==="networking"?`${b} ${o}`:`${b} ${o} ${C[cat].name.replace(/s$/,"")}`;
-const card=(cat,b,o)=>{const n=title(cat,b,o),k=esc([cat,b,o].join("|"));return `<article class="card"><button class="pic" data-view="${k}" aria-label="${esc(n)} details">${pic(cat,b,o)}</button><div class="body"><button class="name" data-view="${k}">${esc(n)}</button><span class="mute">Price & stock: inquiry karein</span><div class="row"><button class="btn line" data-add="${esc(n)}">+ Cart</button><button class="btn wa" data-ask="${esc(n)}">Inquiry</button></div></div></article>`};
+const card=(cat,b,o)=>{const n=title(cat,b,o),k=esc([cat,b,o].join("|"));return `<article class="card"><button class="heart ${wish.includes([cat,b,o].join("|"))?"on":""}" data-wish="${k}" aria-label="Wishlist">♥</button><button class="pic" data-view="${k}" aria-label="${esc(n)} details">${pic(cat,b,o)}</button><div class="body"><button class="name" data-view="${k}">${esc(n)}</button><span class="mute">Price & stock: inquiry karein</span><div class="row"><button class="btn line" data-add="${esc(n)}">+ Cart</button><button class="btn wa" data-ask="${esc(n)}">Inquiry</button></div></div></article>`};
 function view(k){
  const [cat,b,o]=k.split("|"),n=title(cat,b,o),p=ph(cat,b,o),d=$("#dlg");
  d.className="product";
@@ -58,7 +59,8 @@ function view(k){
 const NAV=[["index","Home"],...Object.keys(C).map(k=>[k,C[k].name]),["brands","Brands"],["contact","Contact"]];
 const WA='<svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><path fill="#fff" d="M16 3a13 13 0 00-11 19.800L3 29l6.400-1.900A13 13 0 1016 3zm0 23.600c-2 0-3.900-.6-5.500-1.600l-.4-.2-3.800 1.100 1.100-3.700-.3-.4A10.700 10.700 0 1116 26.600zm6-8c-.3-.2-1.900-1-2.200-1.100-.3-.1-.5-.2-.7.2l-1 1.200c-.2.2-.4.2-.7.1-1.900-.9-3.200-2.300-4-3.700-.2-.4.200-.4.9-1.700.1-.2 0-.4 0-.6l-1-2.400c-.3-.6-.5-.5-.7-.6h-.6c-.2 0-.6.1-.9.4-.9 1-1.300 2.100-1.100 3.300.2 1.400 1 2.700 1.200 2.900.2.200 2.200 3.500 5.500 4.800 2.300.9 3.200 1 4.300.8.700-.1 1.900-.8 2.200-1.500.3-.8.3-1.400.2-1.500-.1-.2-.3-.3-.6-.4z"/></svg>';
 function chrome(){
- document.body.insertAdjacentHTML("afterbegin",`<header><div class="wrap top"><a class="brand" href="index.html"><img src="img/logo.png" alt="VS logo"><span><b>VEL<em>TRIX</em></b><small>SYSTEMS INDIA</small></span></a><form id="find"><input id="q" placeholder="Search: dell i5, 16GB, mouse" aria-label="Search"><button>Search</button></form><a class="lnk desk" href="login.html">${user?"Hi, "+esc(user.name.split(" ")[0]):"Login"}</a><a class="lnk desk" href="cart.html">Cart <i class="cc"></i></a></div><nav><div class="wrap">${NAV.map(([k,n])=>`<a href="${k}.html" class="${k===PAGE?"on":""}">${n}</a>`).join("")}</div></nav></header>`);
+ document.body.insertAdjacentHTML("afterbegin",`<div class="strip"><div class="wrap">Phone / WhatsApp: 85914 65126 · Lamington Road, Mumbai</div></div><header><div class="wrap top"><a class="brand" href="index.html"><img src="img/logo.png" alt="VS logo"><span><b>VEL<em>TRIX</em></b><small>SYSTEMS INDIA</small></span></a><form id="find"><input id="q" placeholder="Search: dell i5, 16GB, mouse" aria-label="Search"><button>Search</button></form><a class="lnk desk" href="login.html">${user?"Hi, "+esc(user.name.split(" ")[0]):"Login"}</a><a class="lnk desk" href="cart.html#wishlist">♡ Wishlist</a><a class="lnk desk" href="cart.html">Cart <i class="cc"></i></a></div><nav><div class="wrap"><button id="allc" aria-expanded="false">☰ All Categories</button>${NAV.map(([k,n])=>`<a href="${k}.html" class="${k===PAGE?"on":""}">${n}</a>`).join("")}</div></nav><div id="menu" hidden><div class="wrap">${Object.entries(C).map(([k,c])=>`<a href="${k}.html">${c.name}</a>`).join("")}</div></div></header>`);
+ $("#allc").onclick=e=>{const m=$("#menu");m.hidden=!m.hidden;e.target.setAttribute("aria-expanded",!m.hidden)};
  document.body.insertAdjacentHTML("beforeend",`<footer><div class="wrap cols"><div><b>Veltrix Systems India</b><br>Technology | Solutions | Growth<br>Proprietor: Vijesh Prajapati</div><div><b>Contact</b><br>Phone / WhatsApp: <a href="https://wa.me/${PHONE}" target="_blank">85914 65126</a><br>Email: <a href="mailto:${EMAIL}">${EMAIL}</a></div><div><b>Location</b><br>${ADDRESS}<br><a href="${MAP}" target="_blank">Open in Google Maps</a></div></div></footer><a class="float" href="https://wa.me/${PHONE}" target="_blank" aria-label="WhatsApp par baat karein">${WA}</a><div class="tabbar"><a href="index.html">Home</a><a href="laptops.html">Laptops</a><a href="brands.html">Brands</a><a href="cart.html">Cart <i class="cc"></i></a><a href="login.html">${user?"Account":"Login"}</a></div><dialog id="dlg"></dialog>`);
  $("nav a.on")?.scrollIntoView({block:"nearest",inline:"center"});count();
 }
@@ -91,9 +93,18 @@ function catalog(){
  draw();
 }
 function home(){
- const show=[["laptops","Dell","i5 11th Gen"],["monitors","Samsung","24 inch"],["graphics","Gigabyte","8GB"],["accessories","Logitech","Mouse"],["cctv","Hikvision","Dome Camera"],["apple","Apple","MacBook Air"],["networking","TP-Link","Router"],["laptops","HP","i7 11th Gen"]];
- const strip=show.map(([c,b,o])=>`<button data-view="${c}|${b}|${o}">${pic(c,b,o)}<span>${esc(title(c,b,o))}</span></button>`).join("");
- $("#main").innerHTML=`<div class="marquee" aria-label="Featured products"><div>${strip}${strip}</div></div><h2>Categories</h2><div class="tiles cats">${Object.entries(C).map(([k,c],i)=>`<a class="tile" style="--d:${i*50}ms" href="${k}.html"><div class="pic">${pic(k,c.brands[0],c.opts.find(o=>ph(k,c.brands[0],o))||c.opts[0])}</div>${c.name}</a>`).join("")}</div><h2>Popular laptops</h2><div class="grid">${[["Dell","i5 11th Gen"],["HP","i5 10th Gen"],["Lenovo","i7 12th Gen"],["Asus","i3 12th Gen"]].map(([b,o])=>card("laptops",b,o)).join("")}</div>`;
+ const img=(c,b,o)=>pic(c,b,o);
+ const cats=Object.entries(C).map(([k,c])=>`<a href="${k}.html"><span>${img(k,c.brands[0],c.opts.find(o=>ph(k,c.brands[0],o))||c.opts[0])}</span>${c.name}</a>`).join("");
+ const slides=[["laptops","Dell","i5 11th Gen","Laptops","i3 se i9, 8th se 12th Gen"],["monitors","Samsung","24 inch","Monitors","19 inch se 32 inch tak"],["graphics","Gigabyte","8GB","PC parts","RAM, SSD, NVMe aur Graphics Cards"]].map(([c,b,o,t,d],n)=>`<div class="slide s${n}"><div><h2>${t}</h2><p>${d}</p><a class="btn" href="${c}.html">Dekhein</a></div>${img(c,b,o)}</div>`).join("");
+ const row=(t,list,link)=>`<div class="head"><h2>${t}</h2><a href="${link}">Sab dekhein →</a></div><div class="scroller">${list.map(x=>card(...x)).join("")}</div>`;
+ $("#main").innerHTML=`<div class="circles">${cats}</div><div class="slider">${slides}</div>
+ ${row("Best laptops",[["laptops","Dell","i5 11th Gen"],["laptops","HP","i5 10th Gen"],["laptops","Lenovo","i7 12th Gen"],["laptops","Asus","i3 12th Gen"],["laptops","Acer","i7 11th Gen"],["laptops","MSI","i5 11th Gen"]],"laptops.html")}
+ ${row("PC upgrade",[["ram","Kingston","8GB"],["ssd","Samsung","256GB"],["nvme","Crucial","1TB"],["hdd","Seagate","1TB"],["graphics","Asus","6GB"],["ram","Crucial","16GB"]],"ram.html")}
+ ${row("Accessories aur CCTV",[["accessories","Logitech","Mouse"],["accessories","HP","Keyboard"],["accessories","Lenovo","Laptop Bag"],["cctv","Hikvision","Dome Camera"],["networking","TP-Link","Router"],["accessories","Asus","Headset"]],"accessories.html")}
+ <h2>Kaise order karein</h2><div class="cols steps"><div class="panel"><b>1. Product chuno</b><br>Brand aur size ke filter se dhundo.</div><div class="panel"><b>2. Inquiry bhejo</b><br>WhatsApp ya email par ek tap me.</div><div class="panel"><b>3. Confirm karo</b><br>Price, stock aur delivery hum batayenge.</div></div>
+ <h2>Top brands</h2><div class="chips">${["Dell","HP","Lenovo","Asus","Acer","MSI","Apple","Samsung","Kingston","Crucial","Logitech","Hikvision"].map(b=>`<a class="chip" href="brands.html">${b}</a>`).join("")}</div>
+ <div class="support"><div><h2>Madad chahiye?</h2><p>Trusted solutions, reliable support. Humse seedha baat karein.</p></div><button class="btn" data-ask="General inquiry">Inquiry bhejo</button></div>`;
+ const sl=$(".slider");if(!matchMedia("(prefers-reduced-motion:reduce)").matches)setInterval(()=>{const n=Math.round(sl.scrollLeft/sl.clientWidth);sl.scrollTo({left:((n+1)%sl.children.length)*(sl.clientWidth+12),behavior:"smooth"})},4000);
 }
 function search(){
  const q=(load("vx_q","")+"").toLowerCase().split(/\s+/).filter(Boolean),r=[];
@@ -108,6 +119,10 @@ function cartPage(){
  const el=$("#main"), text=()=>cart.map(i=>`${i.n} x ${i.q}`).join("\n");
  el.innerHTML=`<h1>Cart</h1>`+(cart.length?`<div class="panel">${cart.map((i,x)=>`<p class="row" style="align-items:center"><b style="flex:4;min-width:180px">${esc(i.n)}</b><button class="chip" data-q="${x},-1">−</button> ${i.q} <button class="chip" data-q="${x},1">+</button></p>`).join("")}<button class="btn wa" data-ask="${esc(text())}">Poore cart ki inquiry bhejo</button></div>`:`<div class="panel">Cart khali hai. <a href="laptops.html"><b>Products dekhein</b></a></div>`);
 }
+function wishList(){
+ const l=wish.map(k=>k.split("|")).filter(([c])=>C[c]);
+ $("#main").insertAdjacentHTML("beforeend",`<h2 id="wishlist">Wishlist</h2>${l.length?`<div class="grid">${l.map(x=>card(...x)).join("")}</div>`:`<div class="panel">Kisi product par ♥ dabao, wo yahan dikhega.</div>`}`);
+}
 function login(){
  $("#main").innerHTML=`<h1>${user?"Aapka account":"Login"}</h1><div class="panel" style="max-width:420px">${user?`<p><b>${esc(user.name)}</b><br>${esc(user.phone)}</p><button class="btn alt" id="lo">Logout</button>`:`<form id="lf"><label for="ln">Naam</label><input id="ln" required><label for="lp">Mobile number</label><input id="lp" required inputmode="tel" pattern="[0-9+ ]{10,15}"><p><button class="btn">Login</button></p></form><p class="mute">Ye details sirf aapke browser me save hoti hain, inquiry form bharne ke liye.</p>`}</div>`;
  if(user)$("#lo").onclick=()=>{save("vx_user",null);location.reload()};
@@ -117,15 +132,16 @@ function contact(){
  $("#main").innerHTML=`<h1>Contact aur location</h1><div class="cols"><div class="panel"><b>Vijesh Prajapati</b>, Proprietor<p>Phone / WhatsApp: 85914 65126<br>Email: ${EMAIL}<br>Website: www.veltrixsystemsindia.com</p><p>${ADDRESS}</p><a class="btn" target="_blank" href="${MAP}">Google Maps pe dekhein</a> <button class="btn wa" data-ask="General inquiry">Inquiry</button></div><div class="panel"><iframe title="Map" style="width:100%;height:300px;border:0" loading="lazy" src="https://maps.google.com/maps?q=${encodeURIComponent("Dreamland Cinema, Lamington Road, Grant Road, Mumbai 400004")}&output=embed"></iframe></div></div>`;
 }
 chrome();
-(C[PAGE]?catalog:{index:home,brands,cart:cartPage,login,contact,search}[PAGE])();
+(C[PAGE]?catalog:{index:home,brands,cart:()=>{cartPage();wishList()},login,contact,search}[PAGE])();
 document.addEventListener("click",e=>{
- const t=e.target.closest("[data-add],[data-ask],[data-q],[data-go],[data-view],[data-img]");if(!t)return;
+ const t=e.target.closest("[data-add],[data-ask],[data-q],[data-go],[data-view],[data-img],[data-wish]");if(!t)return;
  const d=t.dataset;
- if(d.view)view(d.view);
+ if(d.wish){wish=wish.includes(d.wish)?wish.filter(x=>x!==d.wish):[...wish,d.wish];save("vx_wish",wish);t.classList.toggle("on")}
+ else if(d.view)view(d.view);
  else if(d.img)$("#big").innerHTML=`<img src="${d.img}" alt="Product">`;
  else if(d.add){const i=cart.find(x=>x.n===d.add);i?i.q++:cart.push({n:d.add,q:1});save("vx_cart",cart);count();t.textContent="Added ✓"}
  else if(d.ask)ask(d.ask);
- else if(d.q){const [x,n]=d.q.split(",").map(Number);cart[x].q+=n;if(cart[x].q<1)cart.splice(x,1);save("vx_cart",cart);count();cartPage()}
+ else if(d.q){const [x,n]=d.q.split(",").map(Number);cart[x].q+=n;if(cart[x].q<1)cart.splice(x,1);save("vx_cart",cart);count();cartPage();wishList()}
  else if(d.go)save("vx_filter",{page:d.go,b:d.br});
 });
 $("#find").onsubmit=e=>{e.preventDefault();save("vx_q",$("#q").value);location.href="search.html"};
